@@ -1,0 +1,78 @@
+{
+  "services": {
+    "gateway": {
+      "host": "localhost",
+      "port": 3000,
+      "protocol": "http"
+    },
+    "vision": {
+      "host": "localhost", 
+      "port": 5000,
+      "protocol": "http",
+      "endpoints": {
+        "predict": "/predict",
+        "predict_video": "/predict/video",
+        "health": "/health"
+      }
+    },
+    "audio": {
+      "host": "localhost",
+      "port": 8080,
+      "protocol": "http",
+      "endpoints": {
+        "predict": "/predict",
+        "health": "/health"
+      }
+    },
+    "text": {
+      "host": "localhost",
+      "port": 8000,
+      "protocol": "http",
+      "endpoints": {
+        "classify": "/classify",
+        "health": "/health"
+      }
+    }
+  },
+  "models": {
+    "vision": {
+      "path": "./Model/Deepfake2d.h5",
+      "face_detection_methods": ["MTCNN", "SSD"],
+      "default_method": "MTCNN",
+      "input_size": [224, 224, 3],
+      "max_file_size_mb": 10,
+      "max_video_size_mb": 100,
+      "max_frames": 10
+    },
+    "audio": {
+      "path": "./DeepfakeAudioDetection/wav2vec2-base-finetuned-ks/checkpoint-841",
+      "sample_rate": 16000,
+      "max_file_size_mb": 50,
+      "max_duration_seconds": 300
+    },
+    "text": {
+      "path": "./text_detection/final_model",
+      "model_type": "BertForSequenceClassification",
+      "max_sequence_length": 512,
+      "max_text_length": 10000,
+      "min_text_length": 10
+    }
+  },
+  "limits": {
+    "request_timeout_ms": 60000,
+    "max_concurrent_requests": 100,
+    "rate_limit_per_minute": 60
+  },
+  "security": {
+    "allowed_origins": ["http://localhost:3000", "chrome-extension://*"],
+    "enable_cors": true,
+    "max_request_size_mb": 100
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file_rotation": true,
+    "max_file_size_mb": 10,
+    "backup_count": 5
+  }
+}

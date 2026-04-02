@@ -1,0 +1,116 @@
+version: '3.8'
+
+services:
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: realeyes-redis-dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - realeyes-dev-network
+
+  # Gateway Service
+  gateway:
+    build:
+      context: ./JavaScriptServer
+      dockerfile: Dockerfile
+    container_name: realeyes-gateway-dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - JWT_SECRET=dev-jwt-secret-key-not-for-production
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+    volumes:
+      - ./JavaScriptServer:/app
+      - /app/node_modules
+      - ./JavaScriptServer/uploads:/app/uploads
+      - ./JavaScriptServer/views:/app/views
+      - ./JavaScriptServer/public:/app/public
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    depends_on:
+      - redis
+    networks:
+      - realeyes-dev-network
+
+  # Vision Service
+  vision:
+    build:
+      context: ./Model
+      dockerfile: Dockerfile
+    container_name: realeyes-vision-dev
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - PYTHONPATH=/app
+    volumes:
+      - ./Model:/app
+      - ./Model/Deepfake2d.h5:/app/Deepfake2d.h5
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    networks:
+      - realeyes-dev-network
+
+  # Audio Service
+  audio:
+    build:
+      context: ./DeepfakeAudioDetection
+      dockerfile: Dockerfile
+    container_name: realeyes-audio-dev
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - FLASK_ENV=development
+      - PYTHONPATH=/app
+    volumes:
+      - ./DeepfakeAudioDetection:/app
+      - ./DeepfakeAudioDetection/wav2vec2-base-finetuned-ks:/app/wav2vec2-base-finetuned-ks
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    networks:
+      - realeyes-dev-network
+
+  # Text Service
+  text:
+    build:
+      context: ./text_detection
+      dockerfile: Dockerfile
+    container_name: realeyes-text-dev
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - FLASK_ENV=development
+      - PYTHONPATH=/app
+    volumes:
+      - ./text_detection:/app
+      - ./text_detection/final_model:/app/final_model
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    networks:
+      - realeyes-dev-network
+
+volumes:
+  redis_dev_data:
+    driver: local
+
+networks:
+  realeyes-dev-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16

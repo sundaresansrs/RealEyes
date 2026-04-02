@@ -1,23 +1,50 @@
 {
   "name": "javascriptserver",
-  "version": "1.0.0",
-  "description": "",
+  "version": "2.0.0",
+  "description": "RealEyes Gateway Server with Authentication and Rate Limiting",
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon index.js"
+    "start": "nodemon index.js",
+    "dev": "nodemon index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:unit": "jest tests/unit",
+    "test:integration": "jest tests/integration",
+    "test:e2e": "jest tests/e2e",
+    "test:performance": "jest tests/performance",
+    "test:all": "jest --coverage --testPathPattern=tests",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["realeyes", "deepfake", "detection", "api", "gateway"],
+  "author": "RealEyes Team",
+  "license": "MIT",
   "dependencies": {
     "axios": "^1.7.5",
+    "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
     "ejs": "^3.1.10",
     "express": "^4.19.2",
     "form-data": "^4.0.0",
+    "ioredis": "^5.3.2",
+    "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
-    "nodemon": "^3.1.4"
+    "nodemon": "^3.1.4",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.6",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/jest": "^29.5.0",
+    "@types/supertest": "^2.0.12",
+    "@types/puppeteer": "^21.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.4",
+    "puppeteer": "^21.0.0",
+    "supertest": "^6.3.0"
   }
 }
